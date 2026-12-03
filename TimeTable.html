@@ -412,13 +412,13 @@ async function doLogin() {
     if (!match) { showError("البريد الإلكتروني أو كلمة المرور غير صحيحة"); return; }
 
     // Load courses.json from data/
-    const cRes = await fetch("../data/courses.json");
+    const cRes = await fetch("data/courses.json");
     if (!cRes.ok) throw new Error("data/courses.json غير موجود");
     allCourses     = await cRes.json();
     teacherSpecial = match.special || [];
 
     // Load students
-    const sRes = await fetch("../data/data.json");
+    const sRes = await fetch("data/data.json");
     if (!sRes.ok) throw new Error("data.json غير موجود");
     const sRaw = await sRes.json();
     allStudents = flattenStudents(sRaw).filter(s => s.teacher === match.code);
