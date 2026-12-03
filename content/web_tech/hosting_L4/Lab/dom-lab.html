@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مختبر DOM التفاعلي</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#17325c; --navy-d:#0c1f3f; --navy-m:#254a85; --navy-l:#e9eff9;
+  --line:#dfe3ea; --ok:#0a7a3b; --ok-l:#e3f6ea; --bad:#b3261e; --bad-l:#fdeceb;
+  --txt:#1a1f2b; --muted:#6b7380;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Cairo','Tajawal',sans-serif;background:#f4f6f9;color:var(--txt)}
+header{background:#fff;border-bottom:1px solid var(--line);padding:14px 28px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:5}
+header h1{margin:0;font-size:22px;color:var(--navy-d)}
+header p{margin:0;font-size:13px;color:var(--muted)}
+.btn{font-family:inherit;font-weight:700;font-size:14px;border-radius:10px;padding:9px 18px;cursor:pointer;border:2px solid var(--navy);transition:.15s}
+.btn.primary{background:var(--navy);color:#fff}
+.btn.primary:hover{background:var(--navy-d)}
+.btn.ghost{background:#fff;color:var(--navy)}
+.btn.ghost:hover{background:var(--navy-l)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.layout{max-width:1320px;margin:0 auto;padding:24px;display:grid;grid-template-columns:330px 1fr;gap:24px;align-items:start}
+.side{background:#fff;border-radius:16px;box-shadow:0 2px 10px rgba(12,31,63,.08);overflow:hidden;position:sticky;top:88px}
+.side-head{background:linear-gradient(135deg,var(--navy-m),var(--navy-d));color:#fff;padding:22px}
+.side-head h2{margin:0 0 6px;font-size:22px}
+.side-head p{margin:0;font-size:14px;opacity:.9}
+.side-list{padding:12px;display:flex;flex-direction:column;gap:10px}
+.lesson{display:flex;align-items:center;gap:14px;padding:12px;border-radius:12px;border:2px solid transparent;cursor:pointer;background:#fff;text-align:right;font-family:inherit;width:100%}
+.lesson:hover{background:#f6f8fc}
+.lesson.active{background:var(--navy-l);border-color:var(--navy)}
+.num{min-width:54px;height:44px;border-radius:8px;background:linear-gradient(135deg,var(--navy-m),var(--navy-d));color:#fff;font-weight:800;font-size:20px;display:grid;place-items:center}
+.lesson.done .num{background:linear-gradient(135deg,#12a150,var(--ok))}
+.lesson b{display:block;font-size:15px}
+.lesson small{color:var(--muted);font-size:13px}
+.card{background:#fff;border-radius:18px;box-shadow:0 2px 10px rgba(12,31,63,.08);padding:26px;margin-bottom:20px}
+.top{text-align:center}
+.top h2{margin:0 0 8px;font-size:30px;color:var(--navy-d)}
+.top p{margin:0;color:var(--muted);font-size:18px}
+.prog-row{display:flex;justify-content:space-between;color:#444;margin-bottom:12px}
+.bar{height:12px;border-radius:99px;background:#e1e3e7;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--navy-m),var(--navy));transition:width .4s}
+.task-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding-bottom:16px;border-bottom:2px solid var(--line)}
+.badge{background:var(--navy);color:#fff;font-weight:700;padding:10px 20px;border-radius:10px}
+.lvl{background:var(--ok-l);color:var(--ok);font-size:13px;font-weight:700;padding:3px 12px;border-radius:99px}
+.lvl.mid{background:#fff3da;color:#8a5a00}
+.pills{margin-inline-start:auto;display:flex;gap:6px;flex-wrap:wrap}
+.pill{width:36px;height:36px;border-radius:50%;border:2px solid var(--line);background:#fff;font-family:inherit;font-weight:700;cursor:pointer;color:var(--navy)}
+.pill.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+.pill.done{border-color:var(--ok);color:var(--ok)}
+.pill.done.active{background:var(--ok);color:#fff}
+.task-title{font-size:22px;margin:18px 0 8px;color:var(--navy-d)}
+.task-title code{direction:ltr;unicode-bidi:isolate;background:var(--navy-l);padding:1px 8px;border-radius:6px;font-size:18px}
+.desc{line-height:1.9;font-size:17px;margin:0 0 16px}
+.desc code{direction:ltr;unicode-bidi:isolate;background:var(--navy-l);color:var(--navy-d);padding:1px 6px;border-radius:5px;font-family:Consolas,monospace;font-size:15px}
+.label{font-weight:700;font-size:14px;color:var(--navy);margin:14px 0 6px}
+.frame-box{border:2px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+.frame-box iframe{display:block;width:100%;height:190px;border:0}
+textarea{width:100%;height:230px;direction:ltr;text-align:left;font-family:Consolas,'Courier New',monospace;font-size:15px;line-height:1.7;background:var(--navy-d);color:#e6edf7;border:2px solid var(--navy);border-radius:12px;padding:14px;resize:vertical;outline:none}
+textarea:focus{box-shadow:0 0 0 3px rgba(37,74,133,.3)}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.actions .sp{margin-inline-start:auto}
+.res{margin-top:16px;padding:14px 18px;border-radius:12px;font-weight:600;line-height:1.8;display:none}
+.res.ok{display:block;background:var(--ok-l);color:var(--ok);border:2px solid var(--ok)}
+.res.bad{display:block;background:var(--bad-l);color:var(--bad);border:2px solid var(--bad)}
+.hint{display:none;margin-top:14px;padding:12px 16px;border-radius:12px;background:var(--navy-l);border:2px dashed var(--navy);line-height:1.8}
+.hint.show{display:block}
+.rp{margin-top:10px;padding:10px 14px;border-radius:10px;background:var(--navy-l);border:2px solid var(--navy);font-size:14px;line-height:1.8;display:none}
+.rp.show{display:block}
+.rp code{direction:ltr;unicode-bidi:isolate;font-family:Consolas,monospace;background:#fff;padding:1px 8px;border-radius:5px;color:var(--navy-d)}
+@media(max-width:900px){.layout{grid-template-columns:1fr;padding:14px}.side{position:static}header{padding:12px 16px}}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>مختبر DOM التفاعلي</h1>
+    <p>تدرّب على كل دروس DOM عمليًا</p>
+  </div>
+  <button class="btn ghost" id="resetAll">مسح التقدم</button>
+</header>
+
+<div class="layout">
+  <aside class="side">
+    <div class="side-head"><h2>قائمة الدروس</h2><p>5 دروس تعليمية</p></div>
+    <div class="side-list" id="sideList"></div>
+  </aside>
+  <main>
+    <div class="card top" id="top"></div>
+    <div class="card">
+      <div class="prog-row"><span>التقدم في المختبر</span><span id="progTxt"></span></div>
+      <div class="bar"><i id="progBar"></i></div>
+    </div>
+    <div class="card" id="taskCard"></div>
+  </main>
+</div>
+
+<script>
+/* ---------- helpers ---------- */
+const $ = s => document.querySelector(s);
+const strip = c => c.replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '');
+const need = (code, re, name) => re.test(strip(code)) ? null : 'لازم تستخدم ' + name + ' في الحل.';
+const ok = (cond, msg) => cond ? true : msg;
+
+const BASE_CSS = `
+body{font-family:Arial,sans-serif;font-size:15px;padding:12px;margin:0;direction:ltr;color:#1a1f2b}
+.box{width:130px;padding:14px;border:2px solid #17325c;border-radius:8px;text-align:center}
+.item{padding:3px 8px}.active{outline:2px solid #254a85;background:#e9eff9}
+.highlight{box-shadow:0 0 0 3px #f5b301}.old-class{opacity:.6}.new-class{font-weight:bold}
+.card{border:2px solid #17325c;border-radius:10px;padding:10px;width:200px}
+button{padding:6px 14px;cursor:pointer}input{padding:5px;margin:3px 0}
+.__hit{outline:3px solid #f5a623 !important;outline-offset:2px;background-color:rgba(245,166,35,.28) !important}`;
+const BASE = html => `<!doctype html><html><head><meta charset="utf-8"><style>${BASE_CSS}</style></head><body>${html}</body></html>`;
+
+/* ---------- lessons data ---------- */
+const LESSONS = [
+{
+ title:'طرق الوصول إلى العناصر', sub:'الدرس الأول',
+ tasks:[
+ {lvl:'سهل', title:'getElementById()',
+  desc:'اختر العنصر الذي له <code>id="title"</code> باستخدام <code>getElementById</code> وخزّنه في المتغير <code>result</code>.',
+  html:`<h1 id="title">DOM Lab</h1><p class="note">First note</p><p class="note">Second note</p><ul><li class="item active">One</li><li class="item">Two</li><li class="item active">Three</li></ul>`,
+  start:`// خزّن العنصر في المتغير result\nconst result = null;`,
+  hint:'document.getElementById("اسم-الـ id")',
+  sol:`const result = document.getElementById('title');`,
+  check:({doc,code,result})=>need(code,/getElementById\s*\(/,'getElementById()')||ok(result===doc.getElementById('title'),'المتغير result لا يحتوي على العنصر #title.')},
+ {lvl:'سهل', title:'getElementsByClassName()',
+  desc:'اجلب كل العناصر التي لها class اسمه <code>item</code> وخزّنها في <code>result</code>.',
+  html:`<h1 id="title">DOM Lab</h1><p class="note">First note</p><p class="note">Second note</p><ul><li class="item active">One</li><li class="item">Two</li><li class="item active">Three</li></ul>`,
+  start:`const result = null;`,
+  hint:'ترجع مجموعة عناصر (HTMLCollection) وليس عنصرًا واحدًا.',
+  sol:`const result = document.getElementsByClassName('item');`,
+  check:({code,result})=>need(code,/getElementsByClassName\s*\(/,'getElementsByClassName()')||ok(result&&result.length===3,'المفروض ترجع 3 عناصر.')},
+ {lvl:'سهل', title:'getElementsByTagName()',
+  desc:'اجلب كل عناصر <code>&lt;p&gt;</code> في الصفحة وخزّنها في <code>result</code>.',
+  html:`<h1 id="title">DOM Lab</h1><p class="note">First note</p><p class="note">Second note</p><ul><li class="item">One</li></ul>`,
+  start:`const result = null;`, hint:'مرر اسم الوسم بدون أقواس: "p".',
+  sol:`const result = document.getElementsByTagName('p');`,
+  check:({code,result})=>need(code,/getElementsByTagName\s*\(/,'getElementsByTagName()')||ok(result&&result.length===2,'المفروض ترجع عنصري p.')},
+ {lvl:'متوسط', title:'querySelector()',
+  desc:'اختر <b>أول</b> عنصر يحمل class <code>note</code> باستخدام <code>querySelector</code> وخزّنه في <code>result</code>.',
+  html:`<h1 id="title">DOM Lab</h1><p class="note">First note</p><p class="note">Second note</p>`,
+  start:`const result = null;`, hint:'محدد الـ class في CSS يبدأ بنقطة: ".note"',
+  sol:`const result = document.querySelector('.note');`,
+  check:({code,result})=>need(code,/querySelector\s*\(/,'querySelector()')||ok(result&&result.textContent==='First note','المفروض ترجع أول عنصر فقط (First note).')},
+ {lvl:'متوسط', title:'querySelectorAll()',
+  desc:'اجلب كل العناصر التي تحمل الـ classين <code>item</code> و <code>active</code> معًا باستخدام <code>querySelectorAll</code> وخزّنها في <code>result</code>.',
+  html:`<ul><li class="item active">One</li><li class="item">Two</li><li class="item active">Three</li><li class="active">Four</li></ul>`,
+  start:`const result = null;`, hint:'المحدد المركب: ".item.active"',
+  sol:`const result = document.querySelectorAll('.item.active');`,
+  check:({code,result})=>need(code,/querySelectorAll\s*\(/,'querySelectorAll()')||ok(result&&result.length===2,'المفروض ترجع عنصرين فقط.')}
+ ]
+},
+{
+ title:'تعديل العناصر', sub:'الدرس الثاني',
+ tasks:[
+ {lvl:'سهل', title:'textContent',
+  desc:'غيّر نص العنصر <code>#header</code> إلى <code>Hello DOM</code> باستخدام <code>textContent</code>.',
+  html:`<h2 id="header">Old title</h2>`,
+  start:`const element = document.getElementById('header');\n// اكتب سطرك هنا\n`, hint:'element.textContent = "..."',
+  sol:`const element = document.getElementById('header');\nelement.textContent = 'Hello DOM';`,
+  check:({doc,code})=>need(code,/textContent/,'textContent')||ok(doc.getElementById('header').textContent==='Hello DOM','نص #header ليس Hello DOM.')},
+ {lvl:'سهل', title:'innerHTML',
+  desc:'ضع داخل <code>#content</code> وسم <code>&lt;strong&gt;</code> نصه <code>Bold text</code> باستخدام <code>innerHTML</code>.',
+  html:`<div id="content">Plain text</div>`,
+  start:`const element = document.getElementById('content');\n// اكتب سطرك هنا\n`, hint:`element.innerHTML = '<strong>...</strong>'`,
+  sol:`const element = document.getElementById('content');\nelement.innerHTML = '<strong>Bold text</strong>';`,
+  check:({doc,code})=>{const s=doc.querySelector('#content strong');return need(code,/innerHTML/,'innerHTML')||ok(s&&s.textContent==='Bold text','لم أجد <strong> بنص Bold text داخل #content.')}},
+ {lvl:'سهل', title:'style',
+  desc:'اجعل لون الخط في <code>#box</code> أزرق (<code>blue</code>) ولون الخلفية أصفر (<code>yellow</code>).',
+  html:`<div id="box" class="box">Box</div>`,
+  start:`const element = document.getElementById('box');\n// اكتب سطريك هنا\n`, hint:'الخاصية بصيغة camelCase: backgroundColor',
+  sol:`const element = document.getElementById('box');\nelement.style.color = 'blue';\nelement.style.backgroundColor = 'yellow';`,
+  check:({doc,code})=>{const b=doc.getElementById('box');return need(code,/\.style\./,'style')||ok(b.style.color==='blue'&&b.style.backgroundColor==='yellow','اللون أو الخلفية غير صحيحين.')}},
+ {lvl:'سهل', title:'setAttribute()',
+  desc:'غيّر قيمة الخاصية <code>src</code> للصورة <code>#image</code> إلى <code>new-image.jpg</code> باستخدام <code>setAttribute</code>.',
+  html:`<img id="image" src="old-image.jpg" alt="image" width="80">`,
+  start:`const image = document.getElementById('image');\n// اكتب سطرك هنا\n`, hint:`image.setAttribute('الخاصية', 'القيمة')`,
+  sol:`const image = document.getElementById('image');\nimage.setAttribute('src', 'new-image.jpg');`,
+  check:({doc,code})=>need(code,/setAttribute\s*\(/,'setAttribute()')||ok(doc.getElementById('image').getAttribute('src')==='new-image.jpg','قيمة src ليست new-image.jpg.')},
+ {lvl:'متوسط', title:'createElement() + appendChild()',
+  desc:'أنشئ عنصر <code>&lt;p&gt;</code> جديد نصه <code>New element</code> وأضفه داخل <code>#container</code>.',
+  html:`<div id="container" style="border:2px dashed #17325c;padding:10px;min-height:30px"></div>`,
+  start:`// 1) أنشئ العنصر\n// 2) ضع النص\n// 3) أضفه إلى #container\n`, hint:'createElement ثم textContent ثم appendChild',
+  sol:`const newElement = document.createElement('p');\nnewElement.textContent = 'New element';\ndocument.getElementById('container').appendChild(newElement);`,
+  check:({doc,code})=>need(code,/createElement\s*\(/,'createElement()')||need(code,/appendChild\s*\(/,'appendChild()')||(()=>{const p=doc.querySelector('#container p');return ok(p&&p.textContent==='New element','لم أجد <p> بنص New element داخل #container.')})()},
+ {lvl:'سهل', title:'remove()',
+  desc:'احذف العنصر <code>#old</code> من الصفحة وأبقِ العنصر الآخر.',
+  html:`<p class="keep">Keep me</p><p id="old">Remove me</p>`,
+  start:`const element = document.getElementById('old');\n// اكتب سطرك هنا\n`, hint:'element.remove()',
+  sol:`const element = document.getElementById('old');\nelement.remove();`,
+  check:({doc,code})=>need(code,/\.remove\s*\(/,'remove()')||ok(!doc.getElementById('old')&&doc.querySelector('.keep'),'العنصر #old ما زال موجودًا (أو حذفت العنصر الخطأ).')},
+ {lvl:'متوسط', title:'classList',
+  desc:'على العنصر <code>#box2</code>: أضف class <code>active</code>، واحذف <code>old-class</code>، ثم بدّل <code>highlight</code> باستخدام <code>toggle</code>.',
+  html:`<div id="box2" class="box old-class">Box</div>`,
+  start:`const element = document.getElementById('box2');\n// add / remove / toggle\n`, hint:'classList.add / classList.remove / classList.toggle',
+  sol:`const element = document.getElementById('box2');\nelement.classList.add('active');\nelement.classList.remove('old-class');\nelement.classList.toggle('highlight');`,
+  check:({doc,code})=>{const c=doc.getElementById('box2').classList;return need(code,/classList\.add/,'classList.add')||need(code,/classList\.remove/,'classList.remove')||need(code,/classList\.toggle/,'classList.toggle')||ok(c.contains('active')&&!c.contains('old-class')&&c.contains('highlight'),'تحقق من الـ classes: المطلوب active و highlight بدون old-class.')}}
+ ]
+},
+{
+ title:'الأحداث (Events)', sub:'الدرس الثالث',
+ tasks:[
+ {lvl:'سهل', title:'click',
+  desc:'عند الضغط على الزر <code>#myButton</code> اجعل نص <code>#msg</code> يصبح <code>Clicked</code>.',
+  html:`<button id="myButton">Click me</button><p id="msg">Waiting...</p>`,
+  start:`const button = document.getElementById('myButton');\nconst msg = document.getElementById('msg');\n// اكتب الحدث هنا\n`, hint:`button.addEventListener('click', function(){ ... })`,
+  sol:`const button = document.getElementById('myButton');\nconst msg = document.getElementById('msg');\nbutton.addEventListener('click', function(){\n  msg.textContent = 'Clicked';\n});`,
+  check:({doc,code})=>{if(need(code,/addEventListener\s*\(\s*['"]click['"]/,"addEventListener('click')"))return need(code,/addEventListener\s*\(\s*['"]click['"]/,"addEventListener('click')");doc.getElementById('myButton').click();return ok(doc.getElementById('msg').textContent==='Clicked','لم يتغير نص #msg بعد الضغط.')}},
+ {lvl:'سهل', title:'mouseover و mouseout',
+  desc:'عند مرور الماوس فوق <code>#box</code> يصبح لون خلفيته <code>yellow</code>، وعند مغادرته تعود الخلفية للوضع الأصلي (فارغة).',
+  html:`<div id="box" class="box">Hover me</div>`,
+  start:`const element = document.getElementById('box');\n// mouseover ثم mouseout\n`, hint:`في mouseout استخدم: element.style.backgroundColor = ''`,
+  sol:`const element = document.getElementById('box');\nelement.addEventListener('mouseover', function(){\n  element.style.backgroundColor = 'yellow';\n});\nelement.addEventListener('mouseout', function(){\n  element.style.backgroundColor = '';\n});`,
+  check:({doc,win,code})=>{const e=need(code,/mouseover/,'mouseover')||need(code,/mouseout/,'mouseout');if(e)return e;const b=doc.getElementById('box');b.dispatchEvent(new win.MouseEvent('mouseover',{bubbles:true}));if(b.style.backgroundColor!=='yellow')return 'mouseover لا يجعل الخلفية صفراء.';b.dispatchEvent(new win.MouseEvent('mouseout',{bubbles:true}));return ok(b.style.backgroundColor!=='yellow','mouseout لا يُرجع الخلفية.')}},
+ {lvl:'متوسط', title:'keydown',
+  desc:'في كل مرة يُضغط زر داخل الحقل <code>#field</code> زِد الرقم الموجود في <code>#count</code> بمقدار 1.',
+  html:`<input id="field" placeholder="type here"><p>Keys pressed: <b id="count">0</b></p>`,
+  start:`const field = document.getElementById('field');\nconst count = document.getElementById('count');\nlet n = 0;\n// اكتب الحدث هنا\n`, hint:'خزّن عدادًا وزِده داخل الدالة ثم اعرضه بـ textContent',
+  sol:`const field = document.getElementById('field');\nconst count = document.getElementById('count');\nlet n = 0;\nfield.addEventListener('keydown', function(){\n  n++;\n  count.textContent = n;\n});`,
+  check:({doc,win,code})=>{const e=need(code,/keydown/,'keydown');if(e)return e;const f=doc.getElementById('field');for(let i=0;i<3;i++)f.dispatchEvent(new win.KeyboardEvent('keydown',{key:'a',bubbles:true}));return ok(doc.getElementById('count').textContent==='3','بعد 3 ضغطات المفروض يظهر 3 في #count.')}},
+ {lvl:'متوسط', title:'submit + preventDefault',
+  desc:'امنع الإرسال الافتراضي للنموذج <code>#myForm</code> واكتب <code>Submitted</code> داخل <code>#out</code>.',
+  html:`<form id="myForm"><input name="u" value="demo"> <button type="submit">Send</button></form><p id="out"></p>`,
+  start:`const form = document.getElementById('myForm');\nconst out = document.getElementById('out');\n// اكتب الحدث هنا\n`, hint:'لا تنس event.preventDefault()',
+  sol:`const form = document.getElementById('myForm');\nconst out = document.getElementById('out');\nform.addEventListener('submit', function(event){\n  event.preventDefault();\n  out.textContent = 'Submitted';\n});`,
+  check:({doc,win,code})=>{const e=need(code,/submit/,'submit')||need(code,/preventDefault\s*\(/,'preventDefault()');if(e)return e;const ev=new win.Event('submit',{cancelable:true,bubbles:true});doc.getElementById('myForm').dispatchEvent(ev);return ok(ev.defaultPrevented&&doc.getElementById('out').textContent==='Submitted','تأكد من preventDefault وكتابة Submitted في #out.')}},
+ {lvl:'متوسط', title:'change',
+  desc:'عند تغيير قيمة الحقل <code>#city</code> اعرض قيمته الجديدة داخل <code>#out</code>.',
+  html:`<input id="city" placeholder="city"><p id="out"></p>`,
+  start:`const city = document.getElementById('city');\nconst out = document.getElementById('out');\n// اكتب الحدث هنا\n`, hint:'استخدم city.value داخل الدالة',
+  sol:`const city = document.getElementById('city');\nconst out = document.getElementById('out');\ncity.addEventListener('change', function(){\n  out.textContent = city.value;\n});`,
+  check:({doc,win,code})=>{const e=need(code,/change/,'change');if(e)return e;const c=doc.getElementById('city');c.value='Cairo';c.dispatchEvent(new win.Event('change',{bubbles:true}));return ok(doc.getElementById('out').textContent==='Cairo','المفروض يظهر Cairo في #out.')}},
+ {lvl:'متوسط', title:'focus و blur',
+  desc:'عند التركيز على <code>#name</code> يصبح لون خلفيته <code>lightblue</code>، وعند مغادرته تعود الخلفية فارغة.',
+  html:`<input id="name" placeholder="your name">`,
+  start:`const input = document.getElementById('name');\n// focus ثم blur\n`, hint:'blur يعيد الخلفية إلى القيمة الفارغة',
+  sol:`const input = document.getElementById('name');\ninput.addEventListener('focus', function(){\n  input.style.backgroundColor = 'lightblue';\n});\ninput.addEventListener('blur', function(){\n  input.style.backgroundColor = '';\n});`,
+  check:({doc,win,code})=>{const e=need(code,/focus/,'focus')||need(code,/blur/,'blur');if(e)return e;const i=doc.getElementById('name');i.dispatchEvent(new win.Event('focus'));if(i.style.backgroundColor!=='lightblue')return 'focus لا يجعل الخلفية lightblue.';i.dispatchEvent(new win.Event('blur'));return ok(i.style.backgroundColor!=='lightblue','blur لا يُرجع الخلفية.')}},
+ {lvl:'سهل', title:'on + Event',
+  desc:'استخدم الخاصية <code>onclick</code> (وليس addEventListener) لتجعل الضغط على <code>#btn</code> يكتب <code>onclick works</code> داخل <code>#out</code>.',
+  html:`<button id="btn">Press</button><p id="out"></p>`,
+  start:`const btn = document.getElementById('btn');\nconst out = document.getElementById('out');\n// btn.onclick = ...\n`, hint:'btn.onclick = function(){ ... }',
+  sol:`const btn = document.getElementById('btn');\nconst out = document.getElementById('out');\nbtn.onclick = function(){\n  out.textContent = 'onclick works';\n};`,
+  check:({doc,code})=>{const e=need(code,/\.onclick\s*=/,'onclick');if(e)return e;doc.getElementById('btn').click();return ok(doc.getElementById('out').textContent==='onclick works','لم يظهر النص المطلوب في #out.')}}
+ ]
+},
+{
+ title:'الانتقال (Travels)', sub:'الدرس الرابع',
+ tasks:[
+ (()=>{const H=`<ul class="menu"><li class="item">Home</li><li class="item active">About</li><li class="item">Services</li><li class="item">Contact</li></ul><div class="card"><h3 style="margin:0 0 8px">Card</h3><button>Buy</button></div>`;
+ return [
+ {lvl:'سهل', title:'parentElement', html:H,
+  desc:'ابدأ من أول عنصر <code>.item</code> واحصل على أبيه المباشر (<code>ul</code>) وخزّنه في <code>result</code>.',
+  start:`const item = document.querySelector('.item');\nconst result = null;`, hint:'item.parentElement',
+  sol:`const item = document.querySelector('.item');\nconst result = item.parentElement;`,
+  check:({doc,code,result})=>need(code,/parentElement/,'parentElement')||ok(result===doc.querySelector('ul.menu'),'result ليس عنصر ul.')},
+ {lvl:'سهل', title:'children', html:H,
+  desc:'احصل على الأبناء المباشرين للقائمة <code>ul</code> وخزّنهم في <code>result</code>.',
+  start:`const list = document.querySelector('ul');\nconst result = null;`, hint:'list.children',
+  sol:`const list = document.querySelector('ul');\nconst result = list.children;`,
+  check:({code,result,win})=>need(code,/\.children/,'children')||ok(result&&result.length===4,'المفروض 4 أبناء.')},
+ {lvl:'متوسط', title:'firstElementChild و lastElementChild', html:H,
+  desc:'خزّن في <code>result</code> كائنًا بالشكل <code>{ first, last }</code> يحتوي أول وآخر ابن في <code>.menu</code>.',
+  start:`const menu = document.querySelector('.menu');\nconst result = { first: null, last: null };`, hint:'menu.firstElementChild و menu.lastElementChild',
+  sol:`const menu = document.querySelector('.menu');\nconst result = { first: menu.firstElementChild, last: menu.lastElementChild };`,
+  check:({code,result})=>need(code,/firstElementChild/,'firstElementChild')||need(code,/lastElementChild/,'lastElementChild')||ok(result&&result.first&&result.last&&result.first.textContent==='Home'&&result.last.textContent==='Contact','المفروض first = Home و last = Contact.')},
+ {lvl:'متوسط', title:'nextElementSibling و previousElementSibling', html:H,
+  desc:'من العنصر <code>.active</code> احصل على الشقيق التالي والسابق وخزّنهما في <code>result</code> بالشكل <code>{ next, previous }</code>.',
+  start:`const current = document.querySelector('.active');\nconst result = { next: null, previous: null };`, hint:'current.nextElementSibling / current.previousElementSibling',
+  sol:`const current = document.querySelector('.active');\nconst result = { next: current.nextElementSibling, previous: current.previousElementSibling };`,
+  check:({code,result})=>need(code,/nextElementSibling/,'nextElementSibling')||need(code,/previousElementSibling/,'previousElementSibling')||ok(result&&result.next&&result.previous&&result.next.textContent==='Services'&&result.previous.textContent==='Home','المفروض next = Services و previous = Home.')},
+ {lvl:'متوسط', title:'closest()', html:H,
+  desc:'من الزر <code>button</code> ابحث عن أقرب أب يحمل class <code>card</code> وخزّنه في <code>result</code>.',
+  start:`const button = document.querySelector('button');\nconst result = null;`, hint:`button.closest('.card')`,
+  sol:`const button = document.querySelector('button');\nconst result = button.closest('.card');`,
+  check:({doc,code,result})=>need(code,/closest\s*\(/,'closest()')||ok(result===doc.querySelector('.card'),'result ليس عنصر .card.')}
+ ];})()
+ ].flat()
+},
+{
+ title:'التعامل مع Form', sub:'الدرس الخامس',
+ tasks:[
+ (()=>{const H=`<form id="registerForm"><input name="username" value="Ali" placeholder="username"><br><input name="email" type="email" placeholder="email"><br><button type="submit">Register</button></form><p id="out"></p>`;
+ return [
+ {lvl:'سهل', title:'getElementById() للفورم', html:H,
+  desc:'اجلب الفورم <code>#registerForm</code> باستخدام <code>getElementById</code> وخزّنه في <code>result</code>.',
+  start:`const result = null;`, hint:'document.getElementById("registerForm")',
+  sol:`const result = document.getElementById('registerForm');`,
+  check:({doc,code,result})=>need(code,/getElementById\s*\(/,'getElementById()')||ok(result===doc.getElementById('registerForm'),'result ليس الفورم.')},
+ {lvl:'سهل', title:'document.forms', html:H,
+  desc:'اجلب أول فورم في الصفحة باستخدام <code>document.forms[0]</code> وخزّنه في <code>result</code>.',
+  start:`const result = null;`, hint:'document.forms[0]',
+  sol:`const result = document.forms[0];`,
+  check:({doc,code,result})=>need(code,/forms\s*\[\s*0\s*\]/,'document.forms[0]')||ok(result===doc.getElementById('registerForm'),'result ليس الفورم.')},
+ {lvl:'سهل', title:'قراءة قيمة حقل', html:H,
+  desc:'اقرأ قيمة الحقل <code>username</code> عن طريق <code>form.elements</code> وخزّنها في <code>result</code>.',
+  start:`const form = document.getElementById('registerForm');\nconst result = null;`, hint:`form.elements['username'].value`,
+  sol:`const form = document.getElementById('registerForm');\nconst result = form.elements['username'].value;`,
+  check:({code,result})=>need(code,/elements/,'form.elements')||ok(result==='Ali','المفروض تكون النتيجة Ali.')},
+ {lvl:'سهل', title:'تعديل قيمة حقل', html:H,
+  desc:'اجعل قيمة <code>username</code> تساوي <code>Menna</code> وقيمة <code>email</code> تساوي <code>menna@example.com</code>.',
+  start:`const form = document.getElementById('registerForm');\n// اكتب سطريك هنا\n`, hint:`form.elements['email'].value = '...'`,
+  sol:`const form = document.getElementById('registerForm');\nform.elements['username'].value = 'Menna';\nform.elements['email'].value = 'menna@example.com';`,
+  check:({doc})=>{const f=doc.getElementById('registerForm');return ok(f.elements['username'].value==='Menna'&&f.elements['email'].value==='menna@example.com','قيم الحقول غير صحيحة.')}},
+ {lvl:'متوسط', title:'التعامل مع زر الإرسال', html:H,
+  desc:'عند إرسال الفورم امنع إعادة تحميل الصفحة واكتب في <code>#out</code> الجملة <code>Hello </code> متبوعة بقيمة حقل <code>username</code> (مثال: Hello Sara).',
+  start:`const form = document.getElementById('registerForm');\nconst out = document.getElementById('out');\n// اكتب الحدث هنا\n`, hint:`out.textContent = 'Hello ' + name`,
+  sol:`const form = document.getElementById('registerForm');\nconst out = document.getElementById('out');\nform.addEventListener('submit', function(event){\n  event.preventDefault();\n  const name = form.elements['username'].value;\n  out.textContent = 'Hello ' + name;\n});`,
+  check:({doc,win,code})=>{const e=need(code,/submit/,'submit')||need(code,/preventDefault\s*\(/,'preventDefault()');if(e)return e;const f=doc.getElementById('registerForm');f.elements['username'].value='Sara';const ev=new win.Event('submit',{cancelable:true,bubbles:true});f.dispatchEvent(ev);return ok(ev.defaultPrevented&&doc.getElementById('out').textContent==='Hello Sara','المفروض يظهر Hello Sara في #out مع منع الإرسال.')}},
+ {lvl:'متوسط', title:'التحكم في خصائص الفورم', html:H,
+  desc:'اضبط <code>method</code> على <code>POST</code> و <code>action</code> على <code>/register</code> واجعل حقل <code>email</code> مطلوبًا (<code>required</code>).',
+  start:`const form = document.getElementById('registerForm');\n// اكتب أسطرك هنا\n`, hint:`form.elements['email'].required = true`,
+  sol:`const form = document.getElementById('registerForm');\nform.method = 'POST';\nform.action = '/register';\nform.elements['email'].required = true;`,
+  check:({doc})=>{const f=doc.getElementById('registerForm');return ok(f.method==='post'&&f.getAttribute('action')==='/register'&&f.elements['email'].required===true,'تحقق من method و action و required.')}}
+ ];})()
+ ].flat()
+}
+];
+
+/* ---------- state ---------- */
+const store = {
+  get(){ try{ return JSON.parse(localStorage.getItem('domlab-navy')||'{}'); }catch(e){ return {}; } },
+  set(v){ try{ localStorage.setItem('domlab-navy', JSON.stringify(v)); }catch(e){} }
+};
+const S = Object.assign({l:0,t:0,done:{},codes:{}}, store.get());
+const save = () => store.set(S);
+const key = (l,t) => l+'-'+t;
+const total = LESSONS.reduce((a,l)=>a+l.tasks.length,0);
+const doneCount = () => Object.keys(S.done).length;
+const lessonDone = l => LESSONS[l].tasks.filter((_,i)=>S.done[key(l,i)]).length;
+
+/* ---------- render ---------- */
+function renderSide(){
+  $('#sideList').innerHTML = LESSONS.map((L,i)=>{
+    const d = lessonDone(i), n = L.tasks.length;
+    return `<button class="lesson ${i===S.l?'active':''} ${d===n?'done':''}" data-l="${i}">
+      <div class="num">${i+1}</div><div><b>${L.title}</b><small>${d} / ${n} تمارين</small></div></button>`;
+  }).join('');
+  document.querySelectorAll('.lesson').forEach(b=>b.onclick=()=>{S.l=+b.dataset.l;S.t=0;save();render();});
+}
+function renderTop(){
+  const L = LESSONS[S.l];
+  $('#top').innerHTML = `<h2>مختبر: ${L.title}</h2><p>${L.tasks.length} تمارين عملية</p>`;
+  $('#progTxt').textContent = doneCount()+' / '+total;
+  $('#progBar').style.width = (doneCount()/total*100)+'%';
+}
+function mount(html){
+  return new Promise(res=>{
+    const box = $('#frameBox'); box.innerHTML='';
+    const f = document.createElement('iframe');
+    f.onload = ()=>res(f.contentWindow);
+    f.srcdoc = BASE(html);
+    box.appendChild(f);
+  });
+}
+function renderTask(){
+  const L = LESSONS[S.l], t = L.tasks[S.t], k = key(S.l,S.t);
+  const idx = LESSONS.slice(0,S.l).reduce((a,x)=>a+x.tasks.length,0)+S.t;
+  $('#taskCard').innerHTML = `
+    <div class="task-head">
+      <span class="badge">التمرين ${S.t+1} من ${L.tasks.length}</span>
+      <span class="lvl ${t.lvl==='متوسط'?'mid':''}">${t.lvl}</span>
+      <div class="pills">${L.tasks.map((_,i)=>`<button class="pill ${i===S.t?'active':''} ${S.done[key(S.l,i)]?'done':''}" data-t="${i}">${i+1}</button>`).join('')}</div>
+    </div>
+    <h3 class="task-title"><code>${t.title}</code></h3>
+    <p class="desc">${t.desc}</p>
+    <div class="label">المعاينة (Sandbox) — الصفحة التي سيعمل عليها كودك</div>
+    <div class="frame-box" id="frameBox"></div>
+    <div class="rp" id="rp"></div>
+    <div class="label">اكتب الكود هنا (Ctrl + Enter للتشغيل)</div>
+    <textarea id="code" spellcheck="false"></textarea>
+    <div class="actions">
+      <button class="btn primary" id="run">▶ تشغيل وفحص</button>
+      <button class="btn ghost" id="hintBtn">💡 تلميح</button>
+      <button class="btn ghost" id="solBtn">عرض الحل</button>
+      <button class="btn ghost" id="rst">إعادة ضبط</button>
+      <span class="sp"></span>
+      <button class="btn ghost" id="prev" ${idx===0?'disabled':''}>السابق</button>
+      <button class="btn primary" id="next" ${idx===total-1?'disabled':''}>التالي</button>
+    </div>
+    <div class="hint" id="hint">${t.hint||'راجع شرح الدرس في الملف.'}</div>
+    <div class="res" id="res"></div>`;
+  const ta = $('#code');
+  ta.value = S.codes[k] ?? t.start;
+  ta.oninput = ()=>{S.codes[k]=ta.value;save();};
+  ta.onkeydown = e=>{
+    if(e.key==='Tab'){e.preventDefault();const s=ta.selectionStart;ta.setRangeText('  ',s,ta.selectionEnd,'end');ta.oninput();}
+    if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();run();}
+  };
+  document.querySelectorAll('.pill').forEach(b=>b.onclick=()=>{S.t=+b.dataset.t;save();renderTask();});
+  $('#run').onclick = run;
+  $('#hintBtn').onclick = ()=>$('#hint').classList.toggle('show');
+  $('#solBtn').onclick = ()=>{ if(confirm('هل تريد عرض الحل؟ حاول أولًا بنفسك!')){ta.value=t.sol;ta.oninput();} };
+  $('#rst').onclick = ()=>{ta.value=t.start;ta.oninput();mount(t.html);setRes('','');$('#rp').className='rp';};
+  $('#prev').onclick = ()=>go(-1);
+  $('#next').onclick = ()=>go(1);
+  mount(t.html);
+}
+function go(d){
+  let l=S.l,t=S.t+d;
+  if(t<0){l--;t=l>=0?LESSONS[l].tasks.length-1:0;}
+  else if(t>=LESSONS[l].tasks.length){l++;t=0;}
+  if(l<0||l>=LESSONS.length)return;
+  S.l=l;S.t=t;save();render();
+}
+function setRes(cls,msg){const r=$('#res');r.className='res '+cls;r.textContent=msg;}
+function collectEls(v){
+  if(!v||typeof v!=='object') return [];
+  if(v.nodeType===1) return [v];
+  if(typeof v.length==='number') return Array.from(v).flatMap(collectEls);
+  return Object.values(v).flatMap(collectEls);
+}
+function describe(v){
+  if(v===undefined) return '';
+  if(v&&v.nodeType===1){
+    const c=(v.className||'').replace(/\s*__hit/,'').trim();
+    return '<'+v.tagName.toLowerCase()+(v.id?' id="'+v.id+'"':'')+(c?' class="'+c+'"':'')+'>';
+  }
+  if(v&&typeof v==='object'&&typeof v.length==='number') return '['+Array.from(v).map(describe).join(', ')+'] (length '+v.length+')';
+  if(v&&typeof v==='object') return '{ '+Object.keys(v).map(k=>k+': '+describe(v[k])).join(', ')+' }';
+  return JSON.stringify(v);
+}
+const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+async function run(){
+  const t = LESSONS[S.l].tasks[S.t], code = $('#code').value;
+  const win = await mount(t.html);
+  let result;
+  try{
+    result = new win.Function(code+"\n;return (typeof result==='undefined')?undefined:result;")();
+  }catch(e){ setRes('bad','❌ خطأ في الكود: '+e.message); return; }
+  let r;
+  try{ r = t.check({doc:win.document,win,result,code}); }
+  catch(e){ r = 'حدث خطأ أثناء الفحص: '+e.message; }
+  const rp = $('#rp'), d = describe(result);
+  if(S.l===2){
+    // دروس الأحداث: نعيد تحميل المعاينة ونشغّل الكود لتجرّب التفاعل بنفسك
+    const w2 = await mount(t.html);
+    try{ new w2.Function(code)(); }catch(e){}
+    rp.className='rp show';
+    rp.innerHTML='👆 الكود شغّال الآن على المعاينة — جرّب بنفسك: اضغط، مرّر الماوس، اكتب، أو أرسل النموذج.';
+  }else if(d){
+    collectEls(result).forEach(el=>el.classList.add('__hit'));
+    rp.className='rp show';
+    rp.innerHTML='<b>result =</b> <code>'+esc(d)+'</code><br>العناصر المختارة ملوّنة بالبرتقالي في المعاينة.';
+  }else{
+    rp.className='rp show';
+    rp.innerHTML='التغييرات التي أحدثها كودك ظاهرة في المعاينة أعلاه.';
+  }
+  if(r===true){
+    S.done[key(S.l,S.t)] = true; save();
+    setRes('ok','✅ أحسنت! الإجابة صحيحة.');
+    renderSide(); renderTop();
+    document.querySelectorAll('.pill')[S.t].classList.add('done');
+  }else{
+    setRes('bad','❌ '+r);
+  }
+}
+function render(){ renderSide(); renderTop(); renderTask(); }
+$('#resetAll').onclick = ()=>{ if(confirm('سيتم مسح كل التقدم والأكواد المحفوظة. متأكد؟')){S.done={};S.codes={};S.l=0;S.t=0;save();render();} };
+render();
+</script>
+</body>
+</html>
